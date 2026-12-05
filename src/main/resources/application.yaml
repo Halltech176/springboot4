@@ -16,6 +16,11 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
 
+    listener:
+      observation-enabled: true
+    template:
+      observation-enabled: true
+
 management:
   endpoints:
     web:
@@ -23,8 +28,17 @@ management:
         include: health, info
 
   tracing:
-    enabled: false
+    export:
+      enabled: true
+
+    sampling:
+      probability: 1.0
+
   opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
     resource-attributes:
       service.name: ${spring.application.name}
       service.version: 1.0.0

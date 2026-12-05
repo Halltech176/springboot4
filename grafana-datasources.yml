@@ -13,3 +13,11 @@ datasources:
     url: http://prometheus:9090
     isDefault: false
     editable: true
+
+
+  - name: Tempo
+    type: Tempo
+    access: proxy
+    url: http://prometheus:3200
+    editable: true
+
