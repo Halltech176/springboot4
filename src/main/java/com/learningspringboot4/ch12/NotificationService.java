@@ -1,5 +1,8 @@
 package com.learningspringboot4.ch12;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class NotificationService {
 
     private final Set<Long> processedEvents = ConcurrentHashMap.newKeySet();
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+    private final MeterRegistry meterRegistry;
+
+    public NotificationService(MeterRegistry meterRegistry) {
+        this.meterRegistry = meterRegistry;
+    }
 
     @KafkaListener(topics = "employee-events", groupId = "notification-group")
     public void handleEmployeeCreated(EmployeeCreatedEvent event){
@@ -29,5 +38,9 @@ public class NotificationService {
             throw new IllegalStateException("Temporary SMTP Server Failure");
         }
         System.out.println("Sending Notification to: " + event.email());
+    }
+
+    private void recordNotificationMetric(String outcome){
+        meterRegistry.counter("employee.notification.count", "outcome", outcome).increment();
     }
 }
